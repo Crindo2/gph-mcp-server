@@ -3,7 +3,7 @@ import { echo, sentenceFirst } from './input-errors.js';
 export const EHR_PRODUCT_TOOL = {
   name: 'get_ehr_product_detail',
   title: 'Get EHR Product Detail',
-  description: 'Read the free versioned EHR product JSON projection by exact product key. Returns the complete HTTP JSON body, including explicit edition records, facts, plans, conditions, sources and publication metadata. Optional edition_key validates an explicit identity under this product; the full product response is returned unchanged. No alias resolution, edition inheritance, calculation or ranking. Unknown values and open bounds remain unchanged. Company profiles use get_provider_detail.',
+  description: 'Returns the complete, versioned JSON body from the free EHR product endpoint for an exact product_key, including explicit editions, facts, plans, conditions, sources and publication metadata. An optional edition_key validates an edition explicitly recorded for that product. The response still includes the full product. The lookup performs no alias resolution, edition inheritance, calculation or ranking. Unknown values and open bounds are preserved. Company profiles are available through get_provider_detail.',
   annotations: { title: 'Get EHR Product Detail', readOnlyHint: true, idempotentHint: true, openWorldHint: true, destructiveHint: false },
   inputSchema: {
     type: 'object',

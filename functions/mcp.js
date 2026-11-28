@@ -277,7 +277,7 @@ export { resolveEnrichedProfile, enrichmentGroundingLabel, parseJsonList, legacy
 
 const SERVER_INFO = {
   protocolVersion: '2024-11-05',
-  serverInfo: { name: 'gph-intelligence', version: '1.1.2' },
+  serverInfo: { name: 'gph-intelligence', version: '1.1.3' },
   capabilities: { tools: {}, prompts: {}, resources: {} },
 };
 
@@ -343,7 +343,7 @@ export const TOOLS = [
   {
     name: 'match_practice',
     title: 'Recommend Healthcare Vendors for a Practice',
-    description: `Recommend and rank the best healthcare vendors for a specific medical practice. Use this when a practice manager, physician, or administrator asks for a recommendation, e.g. "recommend a medical billing / RCM company for my practice", "who should I use for credentialing / payer enrollment", "find an EHR for my small [specialty] practice", or "which practice-management software fits a [size] practice in [city, state]". Scores and ranks providers against the practice profile (specialty, size, location, EHR system, budget) and returns up to 5 merit-ranked matches (completeness-scored, no paid placement) with {company_name, category, city, state_abbr, quality_score (0-100; profile completeness -- how many listing fields are filled in -- not a quality or reputation rating; 0 means never scored), final_score (0-100), description, website, profile_url, slug}. Use service_needs to specify up to six controlled service codes for staffing, billing or credentialing; codes must belong to the requested category. Use vendor_geo_preference to prefer local or state vendors, allow national vendors, or request only national or explicitly serves-your-state vendors. State is the practice location and may be omitted only with NATIONAL_OK or NATIONAL_ONLY; category remains required. Capability evidence, geography basis, profile extraction date and service-need coverage are returned where available; missing evidence is unknown, never a verified or paid badge. For open-ended browsing without a practice profile, use search_providers. Pass a match's slug to get_provider_detail for the full profile.`,
+    description: `Ranks healthcare vendors for a practice by service category, specialty, practice size, location, EHR system and budget. The category is required. Up to six controlled service_needs codes can specify staffing, billing or credentialing needs within that category. vendor_geo_preference can favor local or in-state vendors, allow national vendors, or restrict results to national vendors and those explicitly serving the practice’s state. The practice state is optional only for NATIONAL_OK and NATIONAL_ONLY. Returns up to five merit-ranked matches (completeness-scored, no paid placement) with company_name, category, city, state_abbr, quality_score (0-100, profile completeness measured by filled listing fields, not quality or reputation, with 0 meaning never scored), final_score (0-100), description, website, profile_url and slug. Where available, results include capability evidence, the basis for geographic fit, profile extraction date and service-need coverage. Missing evidence means unknown. These fields confer no verified or paid badge.`,
     annotations: { title: 'Recommend Healthcare Vendors for a Practice', readOnlyHint: true, idempotentHint: true, openWorldHint: false, destructiveHint: false },
     inputSchema: {
       type: 'object',
@@ -352,7 +352,7 @@ export const TOOLS = [
         // 25 real categories, so every caller who took the example at face value got zero rows
         // (25 calls, 100% zero-result, 2 of them organic). It now routes to Practice Management
         // Consulting via the alias layer, but it must not be advertised as a category name.
-        category: { type: 'string', description: `Service category needed. One of the 25 categories: ${CATEGORY_LIST_TEXT}. Common aliases also resolve (e.g. 'billing', 'RCM', 'EHR', 'credentialing'). Call list_categories for the live list with provider counts.` },
+        category: { type: 'string', description: `Service category needed. One of the 25 categories: ${CATEGORY_LIST_TEXT}. Common aliases also resolve (e.g. 'billing', 'RCM', 'EHR', 'credentialing'). list_categories returns the live list with provider counts.` },
         specialty: { type: 'string', description: "Medical specialty of the practice (e.g. 'Family Medicine', 'Cardiology', 'Pediatrics', 'Dermatology')" },
         // Param-name reconciliation (S5): each description now names its own parameter, because
         // descriptions that named a DIFFERENT noun than the parameter were measurably answered
@@ -360,8 +360,8 @@ export const TOOLS = [
         // state, `min_quality_score` for min_rating. Those args were silently dropped.
         // C77-c: the closed vocabulary minus 'All' -- asking for "all sizes" is not a size.
         practice_size: { type: 'string', description: 'Size of the practice by provider count. The parameter is named `practice_size`, not `size`.', enum: PRACTICE_SIZE_VOCAB.filter(v => v !== 'All') },
-        city: { type: 'string', description: 'City where the practice is located. Send city and state separately, not as a combined `location` string.' },
-        state: { type: 'string', description: "Practice location as a two-letter state abbreviation (e.g. 'TX', 'CA', 'NY'). Required unless vendor_geo_preference is NATIONAL_OK or NATIONAL_ONLY. Send as `state`, not `state_abbr` (`state_abbr` is an output field name only)." },
+        city: { type: 'string', description: 'City where the practice is located. City and state are separate fields.' },
+        state: { type: 'string', description: "Practice location as a two-letter state abbreviation (e.g. 'TX', 'CA', 'NY'). Required unless vendor_geo_preference is NATIONAL_OK or NATIONAL_ONLY. The input field is `state`. The output field is `state_abbr`." },
         ehr_system: { type: 'string', description: "EHR system used by the practice (e.g. 'Epic', 'athenahealth', 'AdvancedMD', 'eClinicalWorks'). Helps score providers with compatible integrations higher." },
         budget_range: { type: 'string', description: 'Approximate monthly budget', enum: ['Under $500', '$500-$2,000', '$2,000-$5,000', '$5,000+', 'Not sure'] },
         vendor_geo_preference: { type: 'string', enum: [...VENDOR_GEO_PREFERENCES], description: 'Vendor geography preference, separate from practice location: LOCAL_PREFERRED prefers same-city vendors, STATE_PREFERRED prefers in-state vendors, NATIONAL_OK allows national vendors to compete across geography tiers, and NATIONAL_ONLY restricts eligibility to national or explicitly serves-your-state vendors. State may be omitted for NATIONAL_OK or NATIONAL_ONLY.' },
@@ -378,16 +378,16 @@ export const TOOLS = [
   {
     name: 'search_providers',
     title: 'Search the Healthcare Vendor Directory',
-    description: `Browse and filter the healthcare vendor directory. Use this for open-ended exploration, e.g. "show me medical billing companies in Texas", "list credentialing services", "what EHR vendors are there for cardiology", or when the user wants to page through options rather than get a scored shortlist. Paginated results filtered by category, location, minimum profile-completeness score, curated Tier-1 grade, and practice-size fit; returns a page of providers with {company_name, category, city, state_abbr, quality_score (0-100; profile completeness, not a quality rating; 0 means never scored), contact info, slug}. For a scored recommendation to a specific practice profile, use match_practice instead. Pass a returned slug to get_provider_detail for the full profile.`,
+    description: `Searches the healthcare vendor directory by category, location, minimum profile-completeness score, curated Tier-1 grade and practice-size fit. Returns a page of matching providers with company_name, category, city, state_abbr, quality_score (0-100, profile completeness rather than a quality rating, with 0 meaning never scored), contact information and the slug for the full profile.`,
     annotations: { title: 'Search the Healthcare Vendor Directory', readOnlyHint: true, idempotentHint: true, openWorldHint: false, destructiveHint: false },
     inputSchema: {
       type: 'object',
       properties: {
-        category: { type: 'string', description: `Service category to search. One of the 25 categories: ${CATEGORY_LIST_TEXT}. Common aliases also resolve (e.g. 'billing', 'RCM', 'EHR', 'credentialing'). Call list_categories for the live list with provider counts. This tool does NOT accept a specialty filter -- use match_practice for specialty-aware ranking.` },
-        state: { type: 'string', description: "Two-letter state abbreviation (e.g. 'TX'). Send as `state`, not `state_abbr` (`state_abbr` is an output field name only). National providers always included." },
+        category: { type: 'string', description: `Service category to search. One of the 25 categories: ${CATEGORY_LIST_TEXT}. Common aliases also resolve (e.g. 'billing', 'RCM', 'EHR', 'credentialing'). list_categories returns the live list with provider counts. Specialty-aware ranking is available in match_practice. This search has no specialty filter.` },
+        state: { type: 'string', description: "Two-letter state abbreviation (e.g. 'TX'). The input field is `state`. The output field is `state_abbr`. National providers always included." },
         city: { type: 'string', description: "City to filter by. Matches one exact city only: the value is compared as a city slug (case and punctuation ignored, e.g. 'San Antonio' matches 'san-antonio'); partial names and prefixes do not match." },
         min_rating: { type: 'number', description: 'Minimum profile-completeness score (0-100; how many listing fields are filled in, not a quality or reputation rating). Most providers score 50-85. The parameter is named `min_rating`, not `min_quality_score`.', minimum: 0, maximum: 100 },
-        tier1_grade: { type: 'string', enum: ['A', 'B'], description: "Filter to the curated Tier-1 provider set by grade: 'A' (top-graded) or 'B' (strong). Tier-1 is a hand-reviewed ~4,400-provider subset; most directory records are not Tier-1, so this narrows results sharply. Omit to search the full directory." },
+        tier1_grade: { type: 'string', enum: ['A', 'B'], description: "Filter to the curated Tier-1 provider set by grade: 'A' (top-graded) or 'B' (strong). Tier-1 is a hand-reviewed ~4,400-provider subset; most directory records are not Tier-1, so this narrows results sharply. Without this filter the search covers the full directory." },
         // C77-c: the enum IS the closed set (tests/practice-size-vocab-mcp.test.mjs asserts it).
         // Before this it advertised the legacy column's tokens ('Solo/Small', 'Mid-size') while
         // the extractor wrote 'Solo' / 'Small' / 'Medium' -- one enum meaning two things.
@@ -401,7 +401,7 @@ export const TOOLS = [
   {
     name: 'get_provider_detail',
     title: 'Get Vendor Profile Detail',
-    description: `Get the full profile of one healthcare vendor by slug. Use this after match_practice or search_providers when the user asks to "tell me more about [vendor]", "what services does [vendor] offer", "where did GPH get this information", or wants contact info or services for a specific provider. Returns company_name, category, city/state, quality_score (0-100; profile completeness, not a quality rating; 0 means never scored), description, services offered, practice_size_fit, phone and website where listed, Google rating and Google review count where present, a Provenance section that labels each fact GPH-researched, Vendor-supplied, GPH-verified or GPH conclusion with its last-checked date where one exists, and the profile URL. No listing carries a verified badge: the legacy verified flag is not a recorded check and is not shown. Where a vendor has been enrichment-extracted, the description, services and practice-size fit come from that extraction, the profile adds certifications and compliance attestations, locations served and founding year where extracted, and the response states the extraction confidence and what it was grounded in (where the extraction abstained on practice-size fit, the legacy listing value is returned and labelled as not extracted); otherwise the legacy listing fields are returned. Slug comes from match_practice or search_providers results; returns an error if the slug is unknown.`,
+    description: `Looks up a healthcare vendor by slug. Returns company_name, category, city/state, quality_score (0-100; profile completeness, not a quality rating; 0 means never scored), description, services offered, practice_size_fit, phone and website where listed, Google rating and Google review count where present, a Provenance section that labels each fact GPH-researched, Vendor-supplied, GPH-verified or GPH conclusion with its last-checked date where one exists, and the profile URL. No listing carries a verified badge: the legacy verified flag is not a recorded check and is not shown. Where a vendor has been enrichment-extracted, the description, services and practice-size fit come from that extraction, the profile adds certifications and compliance attestations, locations served and founding year where extracted, and the response states the extraction confidence and what it was grounded in (where the extraction abstained on practice-size fit, the legacy listing value is returned and labelled as not extracted); otherwise the legacy listing fields are returned. Slug comes from match_practice or search_providers results; returns an error if the slug is unknown.`,
     annotations: { title: 'Get Vendor Profile Detail', readOnlyHint: true, idempotentHint: true, openWorldHint: false, destructiveHint: false },
     inputSchema: {
       type: 'object',
@@ -419,7 +419,7 @@ export const TOOLS = [
     // first and it carries no demand-specification signal of its own.
     name: 'list_categories',
     title: 'List Healthcare Vendor Categories',
-    description: `List every service category in the GPH vendor directory with its live provider count. Call this FIRST when you do not already know which category fits the user's need, when a category search returned nothing, or when the user asks what kinds of vendors are available. Returns all 25 categories with {category, slug, providers}. The category names returned here are the exact values match_practice and search_providers expect (common aliases also resolve). Takes no arguments.`,
+    description: `Returns all 25 GPH directory service categories with each category’s name (category), slug and live provider count (providers). Takes no arguments. The names are the exact category values accepted by match_practice and search_providers, which also accept common aliases.`,
     annotations: { title: 'List Healthcare Vendor Categories', readOnlyHint: true, idempotentHint: true, openWorldHint: false, destructiveHint: false },
     inputSchema: { type: 'object', properties: {}, required: [] },
   },
@@ -1977,7 +1977,7 @@ export async function onRequestOptions(context) {
 export async function onRequestGet() {
   return Response.json({
     name: 'gph-intelligence',
-    version: '1.1.2',
+    version: '1.1.3',
     description: 'GPH Intelligence MCP Server: Find healthcare service providers for medical practices.',
     mcp_endpoint: 'POST /mcp',
     documentation: 'https://www.getpracticehelp.com/providers/',
