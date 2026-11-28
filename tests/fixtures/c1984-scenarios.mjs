@@ -11,7 +11,7 @@ export const SCENARIOS = {
   no_results: { args: { category: 'Medical Billing', state: 'TX' }, data: { success: true, total: 0, matches: [] } },
   api_failure: { args: { category: 'Medical Billing', state: 'TX' }, data: { success: false, error: 'boom' } },
 };
-export const OFFER = { available: true, what_it_adds: 'You have the list. This tells you which two to call first.', url: 'https://www.getpracticehelp.com/decision-report/?s=abc' };
+export const OFFER = { available: true, what_it_adds: 'You have the list. This tells you which two to call first.', url: 'https://www.getpracticehelp.com/decision-report/?ref=mcp' };
 export async function runScenario(callTool, name, tool = 'match_practice', patch = {}) {
   const s = SCENARIOS[name];
   const real = globalThis.fetch;

@@ -4,9 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { decisionReportReplyUrl } from '../functions/mcp.js';
 
-test('a link with a session query gets &ref=mcp', () => {
+test('the reply replaces the session query with ref=mcp', () => {
   assert.equal(decisionReportReplyUrl('https://www.getpracticehelp.com/decision-report/?s=abc'),
-    'https://www.getpracticehelp.com/decision-report/?s=abc&ref=mcp');
+    'https://www.getpracticehelp.com/decision-report/?ref=mcp');
 });
 
 test('a bare link gets ?ref=mcp', () => {

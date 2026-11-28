@@ -4,7 +4,7 @@ export const EHR_PRODUCT_TOOL = {
   name: 'get_ehr_product_detail',
   title: 'Get EHR Product Detail',
   description: 'Read the free versioned EHR product JSON projection by exact product key. Returns the complete HTTP JSON body, including explicit edition records, facts, plans, conditions, sources and publication metadata. Optional edition_key validates an explicit identity under this product; the full product response is returned unchanged. No alias resolution, edition inheritance, calculation or ranking. Unknown values and open bounds remain unchanged. Company profiles use get_provider_detail.',
-  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true, destructiveHint: false },
+  annotations: { title: 'Get EHR Product Detail', readOnlyHint: true, idempotentHint: true, openWorldHint: true, destructiveHint: false },
   inputSchema: {
     type: 'object',
     properties: {
