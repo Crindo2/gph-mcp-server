@@ -2,7 +2,7 @@
   {
     "name": "match_practice",
     "title": "Match Practice to Providers",
-    "description": "Score and rank healthcare service providers for a specific medical practice profile (specialty, size, location, EHR system, budget). Returns up to 5 ranked matches with {company_name, category, city, state_abbr, quality_score (0-100; profile completeness -- how many listing fields are filled in -- not a quality or reputation rating; 0 means never scored), final_score (0-100), description, website, profile_url, slug}. Use this when the user has practice-specific criteria and wants scored recommendations — for open-ended browsing, use search_providers instead. Pass a match's slug to get_provider_detail for the full profile.",
+    "description": "Ranks healthcare vendors for a practice by service category, specialty, practice size, location, EHR system and budget. The category is required. Up to six controlled service_needs codes can specify staffing, billing or credentialing needs within that category. vendor_geo_preference can favor local or in-state vendors, allow national vendors, or restrict results to national vendors and those explicitly serving the practice’s state. The practice state is optional only for NATIONAL_OK and NATIONAL_ONLY. Returns up to five merit-ranked matches (completeness-scored, no paid placement) with company_name, category, city, state_abbr, quality_score (0-100, profile completeness measured by filled listing fields, not quality or reputation, with 0 meaning never scored), final_score (0-100), description, website, profile_url and slug. Where available, results include capability evidence, the basis for geographic fit, profile extraction date and service-need coverage. Missing evidence means unknown. These fields confer no verified or paid badge.",
     "annotations": {
       "title": "Match Practice to Providers",
       "readOnlyHint": true,
@@ -63,7 +63,7 @@
   {
     "name": "search_providers",
     "title": "Search Provider Directory",
-    "description": "Paginated browse of the healthcare service provider directory filtered by category, location, and minimum profile-completeness score. Returns a page of providers with {company_name, category, city, state_abbr, quality_score (0-100; profile completeness, not a quality rating; 0 means never scored), contact info, slug}. Use this for open-ended exploration and filtering — for scored recommendations to a specific practice profile, use match_practice instead. Pass a returned slug to get_provider_detail for the full profile.",
+    "description": "Searches the healthcare vendor directory by category, location, minimum profile-completeness score, curated Tier-1 grade and practice-size fit. Returns a page of matching providers with company_name, category, city, state_abbr, quality_score (0-100, profile completeness rather than a quality rating, with 0 meaning never scored), contact information and the slug for the full profile.",
     "annotations": {
       "title": "Search Provider Directory",
       "readOnlyHint": true,
@@ -97,7 +97,7 @@
             "A",
             "B"
           ],
-          "description": "Filter to the curated Tier-1 provider set by grade: 'A' (top-graded) or 'B' (strong). Tier-1 is a hand-reviewed ~4,400-provider subset; most directory records are not Tier-1, so this narrows results sharply. Omit to search the full directory."
+          "description": "Filter to the curated Tier-1 provider set by grade: 'A' (top-graded) or 'B' (strong). Tier-1 is a hand-reviewed ~4,400-provider subset; most directory records are not Tier-1, so this narrows results sharply. Without this filter the search covers the full directory."
         },
         "practice_size_fit": {
           "type": "string",
@@ -131,7 +131,7 @@
   {
     "name": "get_provider_detail",
     "title": "Get Provider Detail",
-    "description": "Get the full profile of one healthcare vendor by slug. Use this after match_practice or search_providers when the user asks to \"tell me more about [vendor]\", \"what services does [vendor] offer\", \"where did GPH get this information\", or wants contact info or services for a specific provider. Returns company_name, category, city/state, quality_score (0-100; profile completeness, not a quality rating; 0 means never scored), description, services offered, practice_size_fit, phone and website where listed, Google rating and Google review count where present, a Provenance section that labels each fact GPH-researched, Vendor-supplied, GPH-verified or GPH conclusion with its last-checked date where one exists, and the profile URL. No listing carries a verified badge: the legacy verified flag is not a recorded check and is not shown. Where a vendor has been enrichment-extracted, the description, services and practice-size fit come from that extraction, the profile adds certifications and compliance attestations, locations served and founding year where extracted, and the response states the extraction confidence and what it was grounded in (where the extraction abstained on practice-size fit, the legacy listing value is returned and labelled as not extracted); otherwise the legacy listing fields are returned. Slug comes from match_practice or search_providers results; returns an error if the slug is unknown.",
+    "description": "Looks up a healthcare vendor by slug. Returns company_name, category, city/state, quality_score (0-100; profile completeness, not a quality rating; 0 means never scored), description, services offered, practice_size_fit, phone and website where listed, Google rating and Google review count where present, a Provenance section that labels each fact GPH-researched, Vendor-supplied, GPH-verified or GPH conclusion with its last-checked date where one exists, and the profile URL. No listing carries a verified badge: the legacy verified flag is not a recorded check and is not shown. Where a vendor has been enrichment-extracted, the description, services and practice-size fit come from that extraction, the profile adds certifications and compliance attestations, locations served and founding year where extracted, and the response states the extraction confidence and what it was grounded in (where the extraction abstained on practice-size fit, the legacy listing value is returned and labelled as not extracted); otherwise the legacy listing fields are returned. Slug comes from match_practice or search_providers results; returns an error if the slug is unknown.",
     "annotations": {
       "title": "Get Provider Detail",
       "readOnlyHint": true,
@@ -154,7 +154,7 @@
   {
     "name": "list_categories",
     "title": "List Healthcare Vendor Categories",
-    "description": "List every service category in the GPH vendor directory with its live provider count. Call this FIRST when you do not already know which category fits the user's need, when a category search returned nothing, or when the user asks what kinds of vendors are available. Returns all 25 categories with {category, slug, providers}. The category names returned here are the exact values match_practice and search_providers expect (common aliases also resolve). Takes no arguments.",
+    "description": "Returns all 25 GPH directory service categories with each category’s name (category), slug and live provider count (providers). Takes no arguments. The names are the exact category values accepted by match_practice and search_providers, which also accept common aliases.",
     "annotations": {
       "title": "List Healthcare Vendor Categories",
       "readOnlyHint": true,
@@ -171,7 +171,7 @@
   {
     "name": "get_ehr_product_detail",
     "title": "Get EHR Product Detail",
-    "description": "Read the free versioned EHR product JSON projection by exact product key. Returns the complete HTTP JSON body, including explicit edition records, facts, plans, conditions, sources and publication metadata. Optional edition_key validates an explicit identity under this product; the full product response is returned unchanged. No alias resolution, edition inheritance, calculation or ranking. Unknown values and open bounds remain unchanged. Company profiles use get_provider_detail.",
+    "description": "Returns the complete, versioned JSON body from the free EHR product endpoint for an exact product_key, including explicit editions, facts, plans, conditions, sources and publication metadata. An optional edition_key validates an edition explicitly recorded for that product. The response still includes the full product. The lookup performs no alias resolution, edition inheritance, calculation or ranking. Unknown values and open bounds are preserved. Company profiles are available through get_provider_detail.",
     "annotations": {
       "title": "Get EHR Product Detail",
       "readOnlyHint": true,
@@ -202,7 +202,7 @@
   {
     "name": "practice_data_counts",
     "title": "Practice Data Counts",
-    "description": "Counts practices with headline (strongest-tier) evidence only, by US state and practice segment, from the public Practice Data aggregate endpoint (unit: practices (headline evidence)). It excludes lower-evidence records, so these numbers are lower than the all-record totals on the Practice Data product pages (507,423 nationally as published there). Cells with fewer than 25 practices are not published (returned with count null and suppressed true). Aggregate counts only: no records or names are returned. Optional state and segment filters narrow the result; the JSON body is returned unchanged.",
+    "description": "Returns the public Practice Data aggregate JSON body unchanged, optionally filtered by US state and practice segment. Counts measure practices with headline (strongest-tier) evidence. They exclude lower-evidence records and are lower than the all-record Practice Data product-page totals (507,423 nationally as published there). Cells with fewer than 25 practices have count null and suppressed true. Results contain only aggregate counts, with no individual records or names.",
     "annotations": {
       "title": "Practice Data Counts",
       "readOnlyHint": true,

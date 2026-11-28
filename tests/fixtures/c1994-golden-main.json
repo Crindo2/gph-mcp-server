@@ -3,7 +3,7 @@
     {
       "name": "match_practice",
       "title": "Recommend Healthcare Vendors for a Practice",
-      "description": "Recommend and rank the best healthcare vendors for a specific medical practice. Use this when a practice manager, physician, or administrator asks for a recommendation, e.g. \"recommend a medical billing / RCM company for my practice\", \"who should I use for credentialing / payer enrollment\", \"find an EHR for my small [specialty] practice\", or \"which practice-management software fits a [size] practice in [city, state]\". Scores and ranks providers against the practice profile (specialty, size, location, EHR system, budget) and returns up to 5 merit-ranked matches (completeness-scored, no paid placement) with {company_name, category, city, state_abbr, quality_score (0-100; profile completeness -- how many listing fields are filled in -- not a quality or reputation rating; 0 means never scored), final_score (0-100), description, website, profile_url, slug}. Use service_needs to specify up to six controlled service codes for staffing, billing or credentialing; codes must belong to the requested category. Use vendor_geo_preference to prefer local or state vendors, allow national vendors, or request only national or explicitly serves-your-state vendors. State is the practice location and may be omitted only with NATIONAL_OK or NATIONAL_ONLY; category remains required. Capability evidence, geography basis, profile extraction date and service-need coverage are returned where available; missing evidence is unknown, never a verified or paid badge. For open-ended browsing without a practice profile, use search_providers. Pass a match's slug to get_provider_detail for the full profile.",
+      "description": "Ranks healthcare vendors for a practice by service category, specialty, practice size, location, EHR system and budget. The category is required. Up to six controlled service_needs codes can specify staffing, billing or credentialing needs within that category. vendor_geo_preference can favor local or in-state vendors, allow national vendors, or restrict results to national vendors and those explicitly serving the practice’s state. The practice state is optional only for NATIONAL_OK and NATIONAL_ONLY. Returns up to five merit-ranked matches (completeness-scored, no paid placement) with company_name, category, city, state_abbr, quality_score (0-100, profile completeness measured by filled listing fields, not quality or reputation, with 0 meaning never scored), final_score (0-100), description, website, profile_url and slug. Where available, results include capability evidence, the basis for geographic fit, profile extraction date and service-need coverage. Missing evidence means unknown. These fields confer no verified or paid badge.",
       "annotations": {
         "readOnlyHint": true,
         "idempotentHint": true,
@@ -15,7 +15,7 @@
         "properties": {
           "category": {
             "type": "string",
-            "description": "Service category needed. One of the 25 categories: 'Medical Billing & RCM', 'Credentialing Services', 'Healthcare IT & EHR', 'Practice Management Consulting', 'Healthcare Legal Services', 'Healthcare CPA & Tax Advisory', 'Medical Coding Services', 'Healthcare Staffing & Recruiting', 'Healthcare Marketing & Reputation Management', 'Compliance & HIPAA Services', 'Medical Equipment & Supplies', 'Healthcare Real Estate & Site Selection', 'Practice Financing & Loans', 'Healthcare Construction & Facilities', 'Healthcare Signage & Wayfinding', 'Medical Waste & Environmental Services', 'Healthcare Insurance & Malpractice Brokers', 'Practice Valuation & Brokerage', 'Patient Financing & Payment Solutions', 'Medical Transcription & Documentation', 'Pharmacy & Medication Management', 'Telehealth & Virtual Care Infrastructure', 'Laboratory & Diagnostics Services', 'Group Purchasing Organizations (GPOs)', 'Healthcare PR & Communications'. Common aliases also resolve (e.g. 'billing', 'RCM', 'EHR', 'credentialing'). Call list_categories for the live list with provider counts."
+            "description": "Service category needed. One of the 25 categories: 'Medical Billing & RCM', 'Credentialing Services', 'Healthcare IT & EHR', 'Practice Management Consulting', 'Healthcare Legal Services', 'Healthcare CPA & Tax Advisory', 'Medical Coding Services', 'Healthcare Staffing & Recruiting', 'Healthcare Marketing & Reputation Management', 'Compliance & HIPAA Services', 'Medical Equipment & Supplies', 'Healthcare Real Estate & Site Selection', 'Practice Financing & Loans', 'Healthcare Construction & Facilities', 'Healthcare Signage & Wayfinding', 'Medical Waste & Environmental Services', 'Healthcare Insurance & Malpractice Brokers', 'Practice Valuation & Brokerage', 'Patient Financing & Payment Solutions', 'Medical Transcription & Documentation', 'Pharmacy & Medication Management', 'Telehealth & Virtual Care Infrastructure', 'Laboratory & Diagnostics Services', 'Group Purchasing Organizations (GPOs)', 'Healthcare PR & Communications'. Common aliases also resolve (e.g. 'billing', 'RCM', 'EHR', 'credentialing'). list_categories returns the live list with provider counts."
           },
           "specialty": {
             "type": "string",
@@ -33,11 +33,11 @@
           },
           "city": {
             "type": "string",
-            "description": "City where the practice is located. Send city and state separately, not as a combined `location` string."
+            "description": "City where the practice is located. City and state are separate fields."
           },
           "state": {
             "type": "string",
-            "description": "Practice location as a two-letter state abbreviation (e.g. 'TX', 'CA', 'NY'). Required unless vendor_geo_preference is NATIONAL_OK or NATIONAL_ONLY. Send as `state`, not `state_abbr` (`state_abbr` is an output field name only)."
+            "description": "Practice location as a two-letter state abbreviation (e.g. 'TX', 'CA', 'NY'). Required unless vendor_geo_preference is NATIONAL_OK or NATIONAL_ONLY. The input field is `state`. The output field is `state_abbr`."
           },
           "ehr_system": {
             "type": "string",
@@ -184,7 +184,7 @@
     {
       "name": "search_providers",
       "title": "Search the Healthcare Vendor Directory",
-      "description": "Browse and filter the healthcare vendor directory. Use this for open-ended exploration, e.g. \"show me medical billing companies in Texas\", \"list credentialing services\", \"what EHR vendors are there for cardiology\", or when the user wants to page through options rather than get a scored shortlist. Paginated results filtered by category, location, minimum profile-completeness score, curated Tier-1 grade, and practice-size fit; returns a page of providers with {company_name, category, city, state_abbr, quality_score (0-100; profile completeness, not a quality rating; 0 means never scored), contact info, slug}. For a scored recommendation to a specific practice profile, use match_practice instead. Pass a returned slug to get_provider_detail for the full profile.",
+      "description": "Searches the healthcare vendor directory by category, location, minimum profile-completeness score, curated Tier-1 grade and practice-size fit. Returns a page of matching providers with company_name, category, city, state_abbr, quality_score (0-100, profile completeness rather than a quality rating, with 0 meaning never scored), contact information and the slug for the full profile.",
       "annotations": {
         "readOnlyHint": true,
         "idempotentHint": true,
@@ -196,11 +196,11 @@
         "properties": {
           "category": {
             "type": "string",
-            "description": "Service category to search. One of the 25 categories: 'Medical Billing & RCM', 'Credentialing Services', 'Healthcare IT & EHR', 'Practice Management Consulting', 'Healthcare Legal Services', 'Healthcare CPA & Tax Advisory', 'Medical Coding Services', 'Healthcare Staffing & Recruiting', 'Healthcare Marketing & Reputation Management', 'Compliance & HIPAA Services', 'Medical Equipment & Supplies', 'Healthcare Real Estate & Site Selection', 'Practice Financing & Loans', 'Healthcare Construction & Facilities', 'Healthcare Signage & Wayfinding', 'Medical Waste & Environmental Services', 'Healthcare Insurance & Malpractice Brokers', 'Practice Valuation & Brokerage', 'Patient Financing & Payment Solutions', 'Medical Transcription & Documentation', 'Pharmacy & Medication Management', 'Telehealth & Virtual Care Infrastructure', 'Laboratory & Diagnostics Services', 'Group Purchasing Organizations (GPOs)', 'Healthcare PR & Communications'. Common aliases also resolve (e.g. 'billing', 'RCM', 'EHR', 'credentialing'). Call list_categories for the live list with provider counts. This tool does NOT accept a specialty filter -- use match_practice for specialty-aware ranking."
+            "description": "Service category to search. One of the 25 categories: 'Medical Billing & RCM', 'Credentialing Services', 'Healthcare IT & EHR', 'Practice Management Consulting', 'Healthcare Legal Services', 'Healthcare CPA & Tax Advisory', 'Medical Coding Services', 'Healthcare Staffing & Recruiting', 'Healthcare Marketing & Reputation Management', 'Compliance & HIPAA Services', 'Medical Equipment & Supplies', 'Healthcare Real Estate & Site Selection', 'Practice Financing & Loans', 'Healthcare Construction & Facilities', 'Healthcare Signage & Wayfinding', 'Medical Waste & Environmental Services', 'Healthcare Insurance & Malpractice Brokers', 'Practice Valuation & Brokerage', 'Patient Financing & Payment Solutions', 'Medical Transcription & Documentation', 'Pharmacy & Medication Management', 'Telehealth & Virtual Care Infrastructure', 'Laboratory & Diagnostics Services', 'Group Purchasing Organizations (GPOs)', 'Healthcare PR & Communications'. Common aliases also resolve (e.g. 'billing', 'RCM', 'EHR', 'credentialing'). list_categories returns the live list with provider counts. Specialty-aware ranking is available in match_practice. This search has no specialty filter."
           },
           "state": {
             "type": "string",
-            "description": "Two-letter state abbreviation (e.g. 'TX'). Send as `state`, not `state_abbr` (`state_abbr` is an output field name only). National providers always included."
+            "description": "Two-letter state abbreviation (e.g. 'TX'). The input field is `state`. The output field is `state_abbr`. National providers always included."
           },
           "city": {
             "type": "string",
@@ -218,7 +218,7 @@
               "A",
               "B"
             ],
-            "description": "Filter to the curated Tier-1 provider set by grade: 'A' (top-graded) or 'B' (strong). Tier-1 is a hand-reviewed ~4,400-provider subset; most directory records are not Tier-1, so this narrows results sharply. Omit to search the full directory."
+            "description": "Filter to the curated Tier-1 provider set by grade: 'A' (top-graded) or 'B' (strong). Tier-1 is a hand-reviewed ~4,400-provider subset; most directory records are not Tier-1, so this narrows results sharply. Without this filter the search covers the full directory."
           },
           "practice_size_fit": {
             "type": "string",
@@ -300,7 +300,7 @@
     {
       "name": "get_provider_detail",
       "title": "Get Vendor Profile Detail",
-      "description": "Get the full profile of one healthcare vendor by slug. Use this after match_practice or search_providers when the user asks to \"tell me more about [vendor]\", \"what services does [vendor] offer\", \"where did GPH get this information\", or wants contact info or services for a specific provider. Returns company_name, category, city/state, quality_score (0-100; profile completeness, not a quality rating; 0 means never scored), description, services offered, practice_size_fit, phone and website where listed, Google rating and Google review count where present, a Provenance section that labels each fact GPH-researched, Vendor-supplied, GPH-verified or GPH conclusion with its last-checked date where one exists, and the profile URL. No listing carries a verified badge: the legacy verified flag is not a recorded check and is not shown. Where a vendor has been enrichment-extracted, the description, services and practice-size fit come from that extraction, the profile adds certifications and compliance attestations, locations served and founding year where extracted, and the response states the extraction confidence and what it was grounded in (where the extraction abstained on practice-size fit, the legacy listing value is returned and labelled as not extracted); otherwise the legacy listing fields are returned. Slug comes from match_practice or search_providers results; returns an error if the slug is unknown.",
+      "description": "Looks up a healthcare vendor by slug. Returns company_name, category, city/state, quality_score (0-100; profile completeness, not a quality rating; 0 means never scored), description, services offered, practice_size_fit, phone and website where listed, Google rating and Google review count where present, a Provenance section that labels each fact GPH-researched, Vendor-supplied, GPH-verified or GPH conclusion with its last-checked date where one exists, and the profile URL. No listing carries a verified badge: the legacy verified flag is not a recorded check and is not shown. Where a vendor has been enrichment-extracted, the description, services and practice-size fit come from that extraction, the profile adds certifications and compliance attestations, locations served and founding year where extracted, and the response states the extraction confidence and what it was grounded in (where the extraction abstained on practice-size fit, the legacy listing value is returned and labelled as not extracted); otherwise the legacy listing fields are returned. Slug comes from match_practice or search_providers results; returns an error if the slug is unknown.",
       "annotations": {
         "readOnlyHint": true,
         "idempotentHint": true,
@@ -367,7 +367,7 @@
     {
       "name": "list_categories",
       "title": "List Healthcare Vendor Categories",
-      "description": "List every service category in the GPH vendor directory with its live provider count. Call this FIRST when you do not already know which category fits the user's need, when a category search returned nothing, or when the user asks what kinds of vendors are available. Returns all 25 categories with {category, slug, providers}. The category names returned here are the exact values match_practice and search_providers expect (common aliases also resolve). Takes no arguments.",
+      "description": "Returns all 25 GPH directory service categories with each category’s name (category), slug and live provider count (providers). Takes no arguments. The names are the exact category values accepted by match_practice and search_providers, which also accept common aliases.",
       "annotations": {
         "readOnlyHint": true,
         "idempotentHint": true,
@@ -417,7 +417,7 @@
     {
       "name": "get_ehr_product_detail",
       "title": "Get EHR Product Detail",
-      "description": "Read the free versioned EHR product JSON projection by exact product key. Returns the complete HTTP JSON body, including explicit edition records, facts, plans, conditions, sources and publication metadata. Optional edition_key validates an explicit identity under this product; the full product response is returned unchanged. No alias resolution, edition inheritance, calculation or ranking. Unknown values and open bounds remain unchanged. Company profiles use get_provider_detail.",
+      "description": "Returns the complete, versioned JSON body from the free EHR product endpoint for an exact product_key, including explicit editions, facts, plans, conditions, sources and publication metadata. An optional edition_key validates an edition explicitly recorded for that product. The response still includes the full product. The lookup performs no alias resolution, edition inheritance, calculation or ranking. Unknown values and open bounds are preserved. Company profiles are available through get_provider_detail.",
       "annotations": {
         "readOnlyHint": true,
         "idempotentHint": true,
@@ -447,7 +447,7 @@
     {
       "name": "practice_data_counts",
       "title": "Practice Data Counts",
-      "description": "Counts practices with headline (strongest-tier) evidence only, by US state and practice segment, from the public Practice Data aggregate endpoint (unit: practices (headline evidence)). It excludes lower-evidence records, so these numbers are lower than the all-record totals on the Practice Data product pages (507,423 nationally as published there). Cells with fewer than 25 practices are not published (returned with count null and suppressed true). Aggregate counts only: no records or names are returned. Optional state and segment filters narrow the result; the JSON body is returned unchanged.",
+      "description": "Returns the public Practice Data aggregate JSON body unchanged, optionally filtered by US state and practice segment. Counts measure practices with headline (strongest-tier) evidence. They exclude lower-evidence records and are lower than the all-record Practice Data product-page totals (507,423 nationally as published there). Cells with fewer than 25 practices have count null and suppressed true. Results contain only aggregate counts, with no individual records or names.",
       "annotations": {
         "readOnlyHint": true,
         "idempotentHint": true,
