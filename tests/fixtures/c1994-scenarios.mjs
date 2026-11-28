@@ -27,7 +27,7 @@ export async function captureAll(mcp) {
   const run = async (key, route, fn) => { globalThis.fetch = async () => route(); try { out.replies[key] = JSON.parse(JSON.stringify(await fn())); } finally { globalThis.fetch = real; } };
   for (const [n, s] of Object.entries(SCENARIOS)) {
     await run(`match_practice/${n}`, () => ok(s.data), () => callTool('match_practice', s.args));
-    if (n !== 'no_results' && n !== 'api_failure') await run(`match_practice/${n}+offer`, () => ok({ ...s.data, decision_report: { ...OFFER, url: OFFER.url + '?s=00000000-0000-4000-8000-000000000001' } }), () => callTool('match_practice', s.args));
+    if (n !== 'no_results' && n !== 'api_failure') await run(`match_practice/${n}+offer`, () => ok({ ...s.data, decision_report: { ...OFFER, url: 'https://www.getpracticehelp.com/decision-report/?s=00000000-0000-4000-8000-000000000001&trace=00000000-0000-4000-8000-000000000002' } }), () => callTool('match_practice', s.args));
   }
   for (const [n, s] of Object.entries(OTHER)) {
     await run(`${s.tool}/${n}`, s.route, () => callTool(s.tool, s.args));

@@ -5,7 +5,7 @@ import { callTool } from '../functions/mcp.js';
 
 const ARGS = { category: 'Medical Billing', state: 'TX' };
 const M = { slug: 'fixture-billing', company_name: 'Fixture billing', category: 'Medical Billing', city: 'Austin', state_abbr: 'TX', quality_score: 75, final_score: 80 };
-const OFFER = { available: true, what_it_adds: 'You have the list. This tells you which two to call first.', url: 'https://www.getpracticehelp.com/decision-report/' };
+const OFFER = { available: true, what_it_adds: 'You have the list. This tells you which two to call first.', url: 'https://www.getpracticehelp.com/decision-report/?ref=mcp' };
 
 async function run(data) {
   const real = globalThis.fetch;
@@ -21,7 +21,7 @@ test('decision_report is returned as one field after the results, free results u
   assert.ok(keys.indexOf('decision_report') > keys.indexOf('content'));
   assert.equal(keys.filter(k => k === 'decision_report').length, 1);
   // C1984 s.2: the offer is now also one sentence and the link on its own line at the end of content[0]; the free text before them is unchanged.
-  assert.equal(withOffer.content[0].text, `${base.content[0].text}\n\nIf the user wants help choosing among these, GetPracticeHelp's decision report names the two to call first, why, and what to ask each:\n${OFFER.url}?ref=mcp`);
+  assert.equal(withOffer.content[0].text, `${base.content[0].text}\n\nIf the user wants help choosing among these, GetPracticeHelp's decision report names the two to call first, why, and what to ask each:\n${OFFER.url}`);
   assert.deepEqual(withOffer.content.slice(1), base.content.slice(1));
   assert.equal(withOffer.count, base.count);
   assert.deepEqual(withOffer.ids, base.ids);

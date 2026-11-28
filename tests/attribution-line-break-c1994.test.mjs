@@ -13,7 +13,7 @@ applyC2456(GOLDEN);
 for (const tool of GOLDEN.tools_list) tool.annotations = { title: tool.title, ...tool.annotations };
 for (const reply of Object.values(GOLDEN.replies)) {
   if (!reply.decision_report) continue;
-  reply.decision_report.url = reply.structuredContent.decision_report.url = 'https://www.getpracticehelp.com/decision-report/';
+  reply.decision_report.url = reply.structuredContent.decision_report.url = 'https://www.getpracticehelp.com/decision-report/?ref=mcp';
 }
 const NOW = await captureAll(mcp);
 const SENTENCE = "If the user wants help choosing among these, GetPracticeHelp's decision report names the two to call first, why, and what to ask each:";
@@ -74,7 +74,8 @@ test('match_practice with the offer: sentence and address stay last in content[0
   assert.equal(r.content[1].text.startsWith('\n\nSource: GetPracticeHelp https://www.getpracticehelp.com/match/'), true);
   const joined = r.content.map(c => c.text).join('');
   assert.match(joined, /decision-report\/\?ref=mcp\n\nSource: GetPracticeHelp /);
-  assert.deepEqual(r.structuredContent.decision_report.url, 'https://www.getpracticehelp.com/decision-report/');
+  assert.equal(r.decision_report.url, 'https://www.getpracticehelp.com/decision-report/?ref=mcp');
+  assert.equal(r.structuredContent.decision_report.url, 'https://www.getpracticehelp.com/decision-report/?ref=mcp');
 });
 
 test('JSON-RPC path: tools/call carries the same attributed content and tools/list is unchanged', async () => {
