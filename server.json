@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Crindo2/gph-mcp-server",
   "title": "GPH Intelligence - Healthcare Vendor Finder",
-  "description": "Find 76,000+ curated healthcare service vendors across 25 categories and all 50 US states.",
-  "version": "1.1.1",
+  "description": "Find about 75,000 curated healthcare service vendors across 25 categories and all 50 US states.",
+  "version": "1.1.2",
   "repository": {
     "url": "https://github.com/Crindo2/gph-mcp-server",
     "source": "github"

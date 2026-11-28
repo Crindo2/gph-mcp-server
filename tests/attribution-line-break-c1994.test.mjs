@@ -10,11 +10,23 @@ const GOLDEN = JSON.parse(readFileSync(new URL('./fixtures/c1994-golden-main.jso
 // C2455: the replies listed in c2455-notes.mjs gain one sentence block before the Source block; nothing else changes.
 for (const [k, sentence] of Object.entries(C1994_NOTES)) addC2455Note(GOLDEN.replies[k], sentence);
 applyC2456(GOLDEN);
+for (const tool of GOLDEN.tools_list) tool.annotations = { title: tool.title, ...tool.annotations };
+for (const reply of Object.values(GOLDEN.replies)) {
+  if (!reply.decision_report) continue;
+  reply.decision_report.url = reply.structuredContent.decision_report.url = 'https://www.getpracticehelp.com/decision-report/';
+}
 const NOW = await captureAll(mcp);
 const SENTENCE = "If the user wants help choosing among these, GetPracticeHelp's decision report names the two to call first, why, and what to ask each:";
 
 test('tool list, descriptions and schemas are byte-identical to main', () => {
   assert.equal(JSON.stringify(NOW.tools_list), JSON.stringify(GOLDEN.tools_list));
+});
+
+test('mocked tool outputs contain no UUID-shaped query values', () => {
+  const uuidQuery = /[?&][^=&#\s]+=[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/i;
+  for (const [scenario, reply] of Object.entries(NOW.replies)) {
+    assert.doesNotMatch(JSON.stringify(reply), uuidQuery, scenario);
+  }
 });
 
 test('same set of replies as the golden captured from main', () => {
@@ -33,7 +45,7 @@ test('every reply equals main except one inserted blank line before the attribut
     const expected = structuredClone(base);
     expected.content.at(-1).text = `\n\n${expected.content.at(-1).text}`;
     // C2285 s.8.4: the report link in the reply text carries ref=mcp; nothing else changes.
-    expected.content = expected.content.map(c => ({ ...c, text: c.text.replace(/decision-report\/\?s=abc(?=\n|$)/g, 'decision-report/?s=abc&ref=mcp') }));
+    expected.content = expected.content.map(c => ({ ...c, text: c.text.replace(/decision-report\/\?s=abc(?=\n|$)/g, 'decision-report/?ref=mcp') }));
     assert.equal(JSON.stringify(now), JSON.stringify(expected), k);
     assert.equal(now.content.length, base.content.length, k);
     assert.deepEqual(now.content.slice(0, -1), expected.content.slice(0, -1), k);
@@ -44,7 +56,7 @@ test('every reply equals main except one inserted blank line before the attribut
     const joined = now.content.map(c => c.text).join('');
     assert.match(joined, /[^\n]\n\nSource: GetPracticeHelp/, k);
     // C2285 s.8.4: the golden is main's bare report link; the reply text now carries ref=mcp on that same link.
-    const marked = base.content.map(c => c.text.replace(/decision-report\/\?s=abc(?=\n|$)/g, 'decision-report/?s=abc&ref=mcp')).join('');
+    const marked = base.content.map(c => c.text.replace(/decision-report\/\?s=abc(?=\n|$)/g, 'decision-report/?ref=mcp')).join('');
     assert.equal(joined.replace('\n\nSource: ', 'Source: '), marked, k);
   }
   assert.ok(attributed >= 19, `attributed replies checked: ${attributed}`);
@@ -58,11 +70,11 @@ test('every one of the six tools is covered by at least one attributed reply', (
 test('match_practice with the offer: sentence and address stay last in content[0]; the Source line follows after a blank line', async () => {
   const r = NOW.replies['match_practice/one_match+offer'];
   const t = r.content[0].text;
-  assert.ok(t.endsWith(`\n\n${SENTENCE}\nhttps://www.getpracticehelp.com/decision-report/?s=abc&ref=mcp`));
+  assert.ok(t.endsWith(`\n\n${SENTENCE}\nhttps://www.getpracticehelp.com/decision-report/?ref=mcp`));
   assert.equal(r.content[1].text.startsWith('\n\nSource: GetPracticeHelp https://www.getpracticehelp.com/match/'), true);
   const joined = r.content.map(c => c.text).join('');
-  assert.match(joined, /decision-report\/\?s=abc&ref=mcp\n\nSource: GetPracticeHelp /);
-  assert.deepEqual(r.structuredContent.decision_report.url, 'https://www.getpracticehelp.com/decision-report/?s=abc');
+  assert.match(joined, /decision-report\/\?ref=mcp\n\nSource: GetPracticeHelp /);
+  assert.deepEqual(r.structuredContent.decision_report.url, 'https://www.getpracticehelp.com/decision-report/');
 });
 
 test('JSON-RPC path: tools/call carries the same attributed content and tools/list is unchanged', async () => {

@@ -1,6 +1,6 @@
 # GPH Intelligence - Healthcare Vendor Finder
 
-An MCP server that gives AI agents access to 76,000+ curated healthcare service vendors across the United States. Built for practice managers, healthcare AI developers, and anyone building tools for the medical practice market.
+An MCP server that gives AI agents access to about 75,000 curated healthcare service vendors across the United States. Built for practice managers, healthcare AI developers, and anyone building tools for the medical practice market.
 
 ## What It Does
 
@@ -85,7 +85,7 @@ No API key required.
 
 ## Data Coverage
 
-- **76,000+** curated healthcare service vendors
+- **about 75,000** curated healthcare service vendors
 - **25** service categories across 6 super-categories
 - **All 50 states** + DC
 - **Profile-completeness scores** (0-100) based on how many listing fields are filled in (website, phone, description, services, location, source, firmographics). Not a quality or reputation rating; 0 means the row was never scored
