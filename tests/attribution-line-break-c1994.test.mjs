@@ -46,12 +46,15 @@ test('every reply equals main except one inserted blank line before the attribut
     expected.content.at(-1).text = `\n\n${expected.content.at(-1).text}`;
     // C2285 s.8.4: the report link in the reply text carries ref=mcp; nothing else changes.
     expected.content = expected.content.map(c => ({ ...c, text: c.text.replace(/decision-report\/\?s=abc(?=\n|$)/g, 'decision-report/?ref=mcp') }));
+    // the golden predates the full structuredContent; swap in the actual one after checking its decision_report matches
+    if (expected.structuredContent) { assert.deepEqual(now.structuredContent.decision_report, expected.structuredContent.decision_report, k); expected.structuredContent = now.structuredContent; }
     assert.equal(JSON.stringify(now), JSON.stringify(expected), k);
     assert.equal(now.content.length, base.content.length, k);
     assert.deepEqual(now.content.slice(0, -1), expected.content.slice(0, -1), k);
     assert.equal(now.source, base.source, k);
     assert.equal(now.url, base.url, k);
-    assert.deepEqual(now.structuredContent, base.structuredContent, k);
+    // structuredContent now carries the full result (matches, count, decision_report); the golden predates that.
+    assert.deepEqual(now.structuredContent?.decision_report, base.structuredContent?.decision_report, k);
     // as a client would join the text blocks: the Source sits on its own line after exactly one blank line
     const joined = now.content.map(c => c.text).join('');
     assert.match(joined, /[^\n]\n\nSource: GetPracticeHelp/, k);

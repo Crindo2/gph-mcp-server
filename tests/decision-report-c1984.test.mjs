@@ -37,7 +37,10 @@ test('field present: free text is an unchanged prefix, the sentence and link fol
     assert.equal(r.source, base.source);
     assert.equal(r.url, base.url);
     assert.deepEqual(r.decision_report, OFFER);
-    assert.deepEqual(r.structuredContent, { decision_report: OFFER });
+    // MCP 2025-06: structuredContent is the complete result, not the offer alone.
+    assert.deepEqual(r.structuredContent.decision_report, OFFER);
+    assert.equal(r.structuredContent.count, base.count);
+    assert.deepEqual(r.structuredContent.matches.map(m => m.slug), base.ids.surfaced);
     assert.ok(Object.keys(r).indexOf('decision_report') > Object.keys(r).indexOf('content'));
     // the offer sits after the last firm's Profile line
     const t = r.content[0].text;
@@ -79,5 +82,38 @@ test('other tools are untouched: an offer in a list_categories reply payload cha
     const b = await callTool('list_categories', {});
     assert.equal(JSON.stringify(a), JSON.stringify(b));
     assert.equal(/Decision report/.test(JSON.stringify(b)), false);
+  } finally { globalThis.fetch = real; }
+});
+
+test('structuredContent carries the matches and count, not only the decision_report', async () => {
+  const r = await runScenario(callTool, 'six_matches_sliced_to_five', 'match_practice', { decision_report: OFFER });
+  const sc = r.structuredContent;
+  assert.deepEqual(Object.keys(sc), ['matches', 'count', 'decision_report']);
+  assert.equal(sc.count, 6);
+  assert.equal(sc.matches.length, 5); // the same five the text shows
+  assert.deepEqual(sc.matches[0], {
+    company_name: 'Fixture 1', category: 'Medical Billing', city: 'Austin', state_abbr: 'TX', quality_score: 75, final_score: 89,
+    slug: 'fixture-1', profile_url: 'https://www.getpracticehelp.com/providers/fixture-1/',
+    description: 'A fixture vendor description that is long enough to be truncated at one hundred and fifty characters so the ellipsis path runs here.',
+    website: 'https://fixture1.example/',
+  });
+  assert.deepEqual(sc.decision_report, OFFER);
+  // text mentions every structured match
+  for (const m of sc.matches) assert.ok(r.content[0].text.includes(m.company_name) && r.content[0].text.includes(m.profile_url));
+  // labels ride along when the API sent them
+  const l = await runScenario(callTool, 'with_evidence_and_summary', 'match_practice', { decision_report: OFFER });
+  assert.equal(l.structuredContent.matches[0].national_label, 'National vendor');
+  assert.equal(l.structuredContent.matches[1].regional_label, 'Regional vendor');
+  assert.equal(l.structuredContent.matches[1].national_label, undefined);
+});
+
+test('search_providers and get_provider_detail never set structuredContent (not affected)', async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ success: true, providers: [{ slug: 'a', company_name: 'A', category: 'C', quality_score: 70 }], pagination: { total: 1 }, provider: { slug: 'a', company_name: 'A', category: 'C', quality_score: 70 }, decision_report: OFFER }) });
+  try {
+    for (const [t, a] of [['search_providers', { category: 'C' }], ['get_provider_detail', { slug: 'a' }]]) {
+      const r = await callTool(t, a);
+      assert.equal('structuredContent' in r, false, t);
+    }
   } finally { globalThis.fetch = real; }
 });

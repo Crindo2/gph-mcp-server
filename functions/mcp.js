@@ -657,6 +657,19 @@ function decisionReportField(f, resultCount) {
   return { available: true, what_it_adds: f.what_it_adds, url };
 }
 
+// The same per-match fields the reply text shows, as data. Absent fields are left out, not null.
+function structuredMatch(m) {
+  const out = {
+    company_name: m.company_name, category: m.category, city: m.city, state_abbr: m.state_abbr,
+    quality_score: m.quality_score, final_score: m.final_score, slug: m.slug,
+    profile_url: `https://www.getpracticehelp.com/providers/${m.slug}/`,
+    national_label: m.national_label, regional_label: m.regional_label,
+    description: m.description, website: m.website,
+  };
+  for (const k of Object.keys(out)) if (out[k] === undefined) delete out[k];
+  return out;
+}
+
 export async function callTool(name, args) {
   return withAttribution(name, args, await callToolRaw(name, args));
 }
@@ -729,7 +742,13 @@ async function callToolRaw(name, args) {
     const result = { content: [{ type: 'text', text: offerText }], count: data.total ?? matches.length, ids: { surfaced: matches.map(m => m.slug).filter(Boolean) } };
     if (dr) {
       result.decision_report = dr;
-      result.structuredContent = { decision_report: { available: true, what_it_adds: dr.what_it_adds, url: dr.url } };
+      // MCP 2025-06: structuredContent is the COMPLETE structured result (the text in `content` stays for
+      // backwards compatibility), so it carries the matches and count as well, not the offer alone.
+      result.structuredContent = {
+        matches: matches.map(structuredMatch),
+        count: result.count,
+        decision_report: { available: true, what_it_adds: dr.what_it_adds, url: dr.url },
+      };
     }
     return matches.length === 0 ? withNote(result, matchWidenSentence(args || {})) : result;
   }
