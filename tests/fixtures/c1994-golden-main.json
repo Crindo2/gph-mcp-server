@@ -200,7 +200,7 @@
           },
           "state": {
             "type": "string",
-            "description": "Two-letter state abbreviation (e.g. 'TX'). The input field is `state`. The output field is `state_abbr`. National providers always included."
+            "description": "Two-letter state abbreviation (e.g. 'TX'). The input field is `state`. The output field is `state_abbr`. Filters strictly on state_abbr; national providers are not added. Use match_practice with vendor_geo_preference NATIONAL_OK to include national vendors."
           },
           "city": {
             "type": "string",
