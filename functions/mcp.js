@@ -384,7 +384,7 @@ export const TOOLS = [
       type: 'object',
       properties: {
         category: { type: 'string', description: `Service category to search. One of the 25 categories: ${CATEGORY_LIST_TEXT}. Common aliases also resolve (e.g. 'billing', 'RCM', 'EHR', 'credentialing'). list_categories returns the live list with provider counts. Specialty-aware ranking is available in match_practice. This search has no specialty filter.` },
-        state: { type: 'string', description: "Two-letter state abbreviation (e.g. 'TX'). The input field is `state`. The output field is `state_abbr`. National providers always included." },
+        state: { type: 'string', description: "Two-letter state abbreviation (e.g. 'TX'). The input field is `state`. The output field is `state_abbr`. Filters strictly on state_abbr; national providers are not added. Use match_practice with vendor_geo_preference NATIONAL_OK to include national vendors." },
         city: { type: 'string', description: "City to filter by. Matches one exact city only: the value is compared as a city slug (case and punctuation ignored, e.g. 'San Antonio' matches 'san-antonio'); partial names and prefixes do not match." },
         min_rating: { type: 'number', description: 'Minimum profile-completeness score (0-100; how many listing fields are filled in, not a quality or reputation rating). Most providers score 50-85. The parameter is named `min_rating`, not `min_quality_score`.', minimum: 0, maximum: 100 },
         tier1_grade: { type: 'string', enum: ['A', 'B'], description: "Filter to the curated Tier-1 provider set by grade: 'A' (top-graded) or 'B' (strong). Tier-1 is a hand-reviewed ~4,400-provider subset; most directory records are not Tier-1, so this narrows results sharply. Without this filter the search covers the full directory." },
@@ -576,7 +576,7 @@ export function validateArgs(toolName, args) {
   if ((toolName === 'match_practice' || toolName === 'search_providers') && a.state != null && String(a.state).trim() !== '') {
     const usHint = toolName === 'match_practice'
       ? 'To search nationally, leave state out and set vendor_geo_preference to NATIONAL_OK.'
-      : 'Leave state out to search every state, since national providers are always included.';
+      : 'Leave state out to search every state; to include national vendors for a state, use match_practice with vendor_geo_preference NATIONAL_OK.';
     const problem = stateProblem(a.state, { usHint, allowNames: toolName !== 'match_practice' });
     if (problem) return toolError(problem);
   }

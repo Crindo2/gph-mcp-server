@@ -117,7 +117,7 @@ Free, no API key required. The full public directory may be read, including ever
 
 ## Troubleshooting
 
-- **No results returned** -- broaden your query. `category` is required, so make sure it is set; then try removing the `city`/`min_rating` filters or widening the `state` (national providers are always included).
+- **No results returned** -- broaden your query. `category` is required, so make sure it is set; then try removing the `city`/`min_rating` filters or leaving `state` out to search every state (search_providers filters strictly on state; use match_practice with `vendor_geo_preference` NATIONAL_OK to include national vendors).
 - **"Rate limit exceeded"** -- more than 120 calls in 60 seconds from one IP, or 20,000 in one UTC day. The tool result has `isError: true` and a `retry_after_seconds` value. Wait that long and continue.
 - **Can't connect** -- point your client at the remote endpoint, no API key required:
   ```
