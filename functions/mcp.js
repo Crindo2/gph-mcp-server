@@ -576,7 +576,7 @@ export function validateArgs(toolName, args) {
   if ((toolName === 'match_practice' || toolName === 'search_providers') && a.state != null && String(a.state).trim() !== '') {
     const usHint = toolName === 'match_practice'
       ? 'To search nationally, leave state out and set vendor_geo_preference to NATIONAL_OK.'
-      : 'Leave state out to search every state, since national providers are always included.';
+      : 'Leave state out to search every state; to include national vendors for a state, use match_practice with vendor_geo_preference NATIONAL_OK.';
     const problem = stateProblem(a.state, { usHint, allowNames: toolName !== 'match_practice' });
     if (problem) return toolError(problem);
   }
